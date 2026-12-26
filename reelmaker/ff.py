@@ -1,9 +1,13 @@
 """Thin wrappers around ffmpeg: the one in the bin folder, or else the installed one."""
+import getpass
+import os
 import re
 import shutil
 import subprocess
+import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -39,9 +43,34 @@ def run(args, cwd=None):
     return p.stdout
 
 
-_one = threading.Lock()                # two encoders at once can hang the driver of a small graphics card
+_one = threading.Lock()
 _stuck = False
 STALL = 60                             # seconds without a byte written
+
+
+@contextmanager
+def _alone():
+    """One encoder at a time: two at once can hang the driver of a small graphics card. The lock file also keeps the check
+    page and a running batch apart; the system lets go of it when a program ends, however it ends."""
+    with _one, open(Path(tempfile.gettempdir()) / f"reel-maker-{getpass.getuser()}.lock", "ab") as f:
+        if os.name == "nt":
+            import msvcrt
+            while True:
+                try:
+                    f.seek(0)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.3)
+            try:
+                yield
+            finally:
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX)
+            yield
 
 
 def _watched(args, target, cwd):
@@ -67,7 +96,7 @@ def _watched(args, target, cwd):
 def encode(args, nvenc, x264, more, target, cwd=None):
     """Write a video, one at a time: on the graphics card where that works, else on the processor."""
     global _stuck
-    with _one:
+    with _alone():
         if encoder() == "h264_nvenc" and not _stuck:
             if _watched([*args, "-c:v", "h264_nvenc", *nvenc, *more, target], Path(cwd or ".") / target, cwd):
                 return
