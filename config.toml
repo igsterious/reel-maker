@@ -1,0 +1,34 @@
+# Your settings. Everything here is optional; a line you delete goes back to its default.
+
+# Where the finished reels go (a folder per clip). Relative paths start at this folder.
+out = "reels"
+
+# One line about your channel. Claude reads it before it writes the post texts.
+channel = "short trick-shot videos"
+
+# The language you speak in the clips (two letters), and the language the posts are written in.
+# Only English was tested. The rule about line breaks (no line ends with "the" or "with") is English only.
+spoken = "en"
+posts_in = "English"
+
+# Your own hashtags, first in every post, for example ["#mychannel"]. Each post gets at most `most_hashtags`.
+hashtags = []
+most_hashtags = 5
+
+# Words your clips keep using. Whisper mishears far less with a hint like this. Write it like something you would say.
+vocabulary = "Hey guys, I'm gonna try to hit this bottle cap. Just like that. Take care, guys."
+
+# How much the walking is sped up.
+speed = 8
+
+# A logo with a transparent background, as PNG. No file = no logo. On dark footage its black and grey parts turn white.
+logo = "assets/logo.png"
+
+# The box behind the word being spoken.
+highlight = "#57B030"
+
+# "large-v3" is the best and wants a graphics card. Without one, "small" is much faster and makes more mistakes.
+whisper = "large-v3"
+
+# The model `claude -p` uses for the texts.
+claude_model = "sonnet"

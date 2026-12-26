@@ -1,0 +1,10 @@
+# your footage, reels and tools stay on your computer
+reels/
+clips/
+bin/
+work/
+assets/logo.png
+*.mp4
+*.mov
+.venv/
+__pycache__/

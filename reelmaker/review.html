@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reel check</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#1d211a;--mute:#666d60;--line:#dcdfd6;--green:#3f8a20;--band:#57b030;--warn:#8a5200;--warnbg:#fff3dc;--red:#c22f2f}
+@media(prefers-color-scheme:dark){:root{--bg:#161814;--card:#20231d;--ink:#eceee8;--mute:#a0a798;--line:#383d33;--green:#7ed257;--warn:#ffc870;--warnbg:#3a2d14;--red:#ff7b7b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+nav{border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}nav h1{font-size:17px;margin:0 8px 12px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:8px;margin-bottom:2px}nav button[aria-current=true]{background:var(--card);box-shadow:0 0 0 1px var(--line)}
+nav small,.mute{color:var(--mute)}nav b{font-weight:600;display:block;overflow-wrap:anywhere}
+main{padding:20px 24px 90px;max-width:1240px;min-width:0}h2{font-size:15px;margin:0 0 8px}
+.top{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}.player{position:sticky;top:16px}
+video{width:100%;aspect-ratio:9/16;background:#000;border-radius:10px;display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 11px}
+button.main{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}@media(prefers-color-scheme:dark){button.main{color:#10200a}}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+input,textarea,select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px}textarea{width:100%;resize:vertical}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}.tabs [aria-pressed=true]{border-color:var(--green);color:var(--green);font-weight:600}
+.tl{position:relative;height:64px;background:var(--bg);border-radius:7px;cursor:pointer;touch-action:none;user-select:none;flex:1}.tl i{position:absolute;top:0;bottom:0;pointer-events:none}
+.tlrow{display:flex;gap:10px;align-items:center}.tlrow button{width:84px;flex:none}.time{font-variant-numeric:tabular-nums}
+.tl .word{background:var(--mute);opacity:.45;top:46px}.tl .fast{background:var(--band);opacity:.7;bottom:20px}.tl .open{top:0;bottom:auto;height:7px;background:var(--ink)}.tl .shot{width:3px;background:var(--red)}
+.tl .now{width:2px;margin-left:-1px;background:var(--ink);z-index:2}.tl .now::before{content:"";position:absolute;left:-5px;top:-5px;border:6px solid transparent;border-top:8px solid var(--ink)}
+.tl .edge{pointer-events:auto;width:14px;margin-left:-7px;bottom:20px;cursor:ew-resize;z-index:1;touch-action:none}.tl .edge::after{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:4px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px #0007}.tl .edge:hover::after,.tl .edge.on::after{background:var(--ink)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 10px}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:7px}.row input[type=number]{width:82px}
+.words{display:flex;flex-wrap:wrap;gap:5px}.words input{padding:4px 6px;min-width:34px}.words .fixed{border-color:var(--green)}.words .unsure{border-color:#d99318;background:var(--warnbg)}
+.logo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}.logo img{width:200px;aspect-ratio:9/16;border-radius:8px;background:#000}.look{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px}.look img{width:270px;aspect-ratio:9/8;border-radius:8px;background:#000}.cover{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px}.cover textarea{text-transform:uppercase}.cover img{width:170px;aspect-ratio:9/16;border-radius:8px;background:#000;object-fit:cover}label{display:block;margin-bottom:9px}label>span{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+input[type=range]{width:100%;padding:0}.head{display:flex;justify-content:space-between;align-items:center}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.gone{position:fixed;top:0;left:0;right:0;z-index:5;background:var(--red);color:#fff;padding:9px 16px;text-align:center}.gone[hidden]{display:none}
+.bar{position:fixed;bottom:0;right:0;left:250px;background:var(--card);border-top:1px solid var(--line);padding:11px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;z-index:2}.bar label{margin:0;display:flex;gap:6px;align-items:center}
+@media(max-width:900px){body{display:block}nav{position:static;height:auto;border:0}.bar{left:0}.top{grid-template-columns:1fr}.player{position:static;max-width:300px}}
+</style></head><body>
+<nav><h1>Reel check</h1><div id="list"></div></nav>
+<div id="gone" class="gone" hidden>The check page is not running. Start it again with: python reel.py review</div><div id="old" class="gone" hidden>This check page has new features. Start it again to load them: python reel.py review</div><div id="stale" class="gone" hidden>This page was updated. Save your changes, then reload.</div>
+<main id="main"><p class="mute">Loading…</p></main>
+<script>
+const $=(s,r=document)=>r.querySelector(s),el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k.startsWith("on")?e.addEventListener(k.slice(2),a[k]):k in e&&k!=="list"?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c.filter(x=>x!=null));return e};
+const api=async(u,b)=>{const r=await fetch(u,b?{method:"POST",body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j};
+const sec=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`,enc=encodeURIComponent;
+let reels=[],name=null,P=null,dirty=false,mode="reel",vid,saveB,msg,tl,covT,covPrev,logoPrev,playB,clock,shown,seeking=null;
+// The reel on screen was made with shown.speeds; P.speeds may already be edited further.
+const segs=()=>{const o=[];let at=0;for(const s of [...shown.speeds].sort((a,b)=>a.start-b.start)){const a=Math.max(at,s.start),b=Math.min(P.duration,s.end);if(b-a<.05||s.speed<=1)continue;if(a>at)o.push([at,a,1]);o.push([a,b,s.speed]);at=b}if(P.duration-at>.02)o.push([at,P.duration,1]);return o};
+const opening=()=>shown.hook?shown.hook[1]-shown.hook[0]:0;
+const toReel=t=>{let r=shown.intro+opening();for(const [a,b,k] of segs()){if(t<=a)break;r+=(Math.min(t,b)-a)/k}return r};
+const inOpening=()=>mode==="reel"&&opening()>0&&vid.currentTime<shown.intro+opening()-.01;
+const toOrig=r=>{r-=shown.intro;if(shown.hook&&r<opening()-.01)return shown.hook[0]+Math.max(0,r);r-=opening();if(r<=0)return 0;for(const [a,b,k] of segs()){if(r<=(b-a)/k)return a+r*k;r-=(b-a)/k}return P.duration};
+const here=()=>mode==="source"?vid.currentTime:toOrig(vid.currentTime);
+// Jump to a moment of the original in whichever video is showing. While dragging, only the latest position counts.
+const go=t=>{t=Math.min(P.duration-.03,Math.max(0,t));const v=mode==="source"?t:toReel(t);if(vid.seeking){seeking=t}else{seeking=null;vid.currentTime=v}pointer(t)};
+const cut=(s,h)=>JSON.stringify([s,h?[h[0].toFixed(1),h[1].toFixed(1)]:null]),cutEdited=()=>cut(P.speeds,P.hook.on?[P.hook.start,P.hook.end]:null)!==cut(shown.speeds,shown.hook);
+function pointer(t){const n=$("#now");if(!n)return;if(t==null)t=here();n.style.left=t/P.duration*100+"%";const f=!inOpening()&&P.speeds.find(s=>t>=s.start&&t<s.end);clock.textContent=`${sec(t)}.${Math.floor(t*10%10)} of the original`+(inOpening()?" · the opening":f?` · ${f.speed}×`:"")}
+function tick(){if(vid&&!vid.paused&&seeking==null)pointer();requestAnimationFrame(tick)}requestAnimationFrame(tick);
+const touch=()=>{dirty=true;state()};
+function state(){if(!saveB)return;const r=reels.find(x=>x.name===name)||{};saveB.disabled=!dirty||r.busy;saveB.textContent=r.busy?"Making the reel…":"Save and remake";msg.textContent=r.busy?"This takes under a minute.":r.error?"It failed: "+r.error:dirty?(cutEdited()&&mode==="reel"?"The video shows the old cut until you remake it.":"You have unsaved changes."):""}
+function nav(){$("#list").replaceChildren(...reels.map(r=>el("button",{"aria-current":String(r.name===name),onclick:()=>open_(r.name)},el("b",{textContent:r.name.replace(/^\d{4}-\d\d-\d\d_/,"").replace(/-/g," ")}),el("small",{textContent:(r.busy?"being made…":r.approved?"✓ approved":"to check")+(r.length?" · "+Math.round(r.length)+" s":"")+(r.notes?" · "+r.notes+" note"+(r.notes>1?"s":""):"")}))))}
+// When the tool was updated and restarted, load the new page by itself, unless there is unsaved work.
+let ver=null;async function list(){const r=await api("/api/reels");if((r.api||1)<4){$("#old").hidden=false;$("#gone").hidden=true;throw Error("old")}const v=r.version+r.page;reels=r.reels;if(ver&&ver!==v){if(!dirty)location.reload();else $("#stale").hidden=false}ver??=v;$("#gone").hidden=true}
+async function refresh(){const old=reels.find(r=>r.name===name);await list();nav();const now=reels.find(r=>r.name===name);if(old&&now&&old.busy&&!now.busy&&!now.error){const t=here();if(!dirty)await open_(name,true,t);else{const q=await api("/api/reel/"+enc(name));shown=q.rendered||q;if(mode==="reel")src("reel",t)}}state()}
+async function open_(n,force,at){if(dirty&&!force&&!confirm("Leave without saving your changes?"))return;P=await api("/api/reel/"+enc(n));shown=structuredClone(P.rendered||{speeds:P.speeds,intro:P.intro});name=n;dirty=false;mode="reel";location.hash=n;nav();draw(at)}
+function src(m,t){mode=m;const v=reels.find(r=>r.name===name)?.v;vid.src=m==="reel"?`/media/${enc(name)}/reel.mp4?v=${v}`:`/source/${enc(name)}`;seeking=null;vid.onloadedmetadata=()=>{vid.onloadedmetadata=null;if(t==null)pointer();else go(t)};state();document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)))}
+function line(){const D=P.duration,at=(c,a,b)=>{const i=el("i",{className:c});i.style.left=a/D*100+"%";if(b!=null)i.style.width=Math.max(.3,(b-a)/D*100)+"%";return i};
+ const edge=(s,k)=>{const i=at("edge",s[k]);i.title="Drag to change where the speed-up "+(k==="start"?"starts":"stops");
+  i.onpointerdown=e=>{e.stopPropagation();e.preventDefault();vid.pause();i.setPointerCapture(e.pointerId);i.classList.add("on");
+   const o=P.speeds.filter(x=>x!==s),lo=k==="start"?Math.max(0,...o.filter(x=>x.end<=s.start+.01).map(x=>x.end)):s.start+.2,hi=k==="end"?Math.min(D,...o.filter(x=>x.start>=s.end-.01).map(x=>x.start)):s.end-.2;
+   i.onpointermove=e=>{const b=tl.getBoundingClientRect(),t=Math.min(hi,Math.max(lo,(e.clientX-b.left)/b.width*D));s[k]=+t.toFixed(2);const f=$(".tl").querySelectorAll(".fast")[P.speeds.indexOf(s)];f.style.left=s.start/D*100+"%";f.style.width=(s.end-s.start)/D*100+"%";i.style.left=s[k]/D*100+"%";go(s[k]);touch()};
+   i.onpointerup=i.onpointercancel=()=>{i.onpointermove=i.onpointerup=i.onpointercancel=null;speeds($("#speeds"));line()}};return i};
+ const now=at("now",0);now.id="now";tl.replaceChildren(...P.words.map(w=>at("word",w.start,w.end)),...P.speeds.map(s=>at("fast",s.start,s.end)),...P.shots.map(s=>at("shot",s[0])),...(P.hook.on?[at("open",P.hook.start,P.hook.end)]:[]),...P.speeds.flatMap(s=>[edge(s,"start"),edge(s,"end")]),now);pointer(seeking)}
+function speeds(box){const f=(s,k)=>el("input",{type:"number",step:.1,min:0,max:P.duration,value:s[k].toFixed(1),"aria-label":k==="start"?"Start, seconds":"End, seconds",onchange:e=>{s[k]=+e.target.value||0;touch();line()}});
+ const set=(s,k,l)=>el("button",{textContent:l,title:"Move it to where the pointer is",onclick:()=>{const t=+here().toFixed(2);if(k==="start"?t>s.end-.2:t<s.start+.2){msg.textContent=k==="start"?"The pointer is after the end of this speed-up. Move it before the end first.":"The pointer is before the start of this speed-up. Move it after the start first.";return}const o=P.speeds.filter(x=>x!==s);s[k]=k==="start"?Math.max(t,...o.filter(x=>x.end<=s.start+.01).map(x=>x.end)):Math.min(t,...o.filter(x=>x.start>=s.end-.01).map(x=>x.start));touch();speeds(box);line()}});
+ box.replaceChildren(...P.speeds.map((s,i)=>el("div",{className:"row"},f(s,"start"),set(s,"start","Start here"),"to",f(s,"end"),set(s,"end","End here"),
+  el("select",{"aria-label":"Speed",onchange:e=>{s.speed=+e.target.value;touch()}},...[1.5,2,3,4,8,10].map(k=>el("option",{value:k,textContent:k+"×",selected:k===s.speed}))),
+  el("span",{className:"mute",textContent:(s.kind||"").split("+").map(k=>({away:"walks away",back:"walks back",wait:"waits"})[k]).filter(Boolean).join(", ")}),
+  el("button",{textContent:"Remove",onclick:()=>{P.speeds.splice(i,1);touch();speeds(box);line()}}))));
+ const w=P.waits.filter(([a,b])=>!P.speeds.some(s=>s.start<b-.05&&s.end>a+.05)),tot=w.reduce((n,[a,b])=>n+b-a,0);
+ box.append(el("div",{className:"row"},el("button",{textContent:"Add a speed-up",onclick:()=>{const t=+here().toFixed(2),nx=Math.min(P.duration,...P.speeds.filter(s=>s.start>t).map(s=>s.start));if(P.speeds.some(s=>t>=s.start&&t<s.end)||nx-t<.2){msg.textContent="Move the pointer to a place that is not sped up yet.";return}P.speeds.push({start:t,end:Math.min(nx,t+2),speed:8,kind:"hand"});P.speeds.sort((a,b)=>a.start-b.start);touch();speeds(box);line()}}),
+  tot>1?el("button",{textContent:`Speed up the waiting too (${Math.round(tot)} s)`,title:"The stretch where the person stands far away. The shots stay at normal speed.",onclick:()=>{w.forEach(([a,b])=>P.speeds.push({start:a,end:b,speed:8,kind:"wait"}));P.speeds=P.speeds.sort((a,b)=>a.start-b.start).reduce((o,s)=>{const l=o.at(-1);if(l&&s.start-l.end<.05&&l.speed===s.speed){l.end=s.end;l.kind+="+"+s.kind}else o.push(s);return o},[]);touch();speeds(box);line()}}):null))}
+function openingUi(box){const h=P.hook,set=()=>{touch();openingUi(box);line()};
+ box.replaceChildren(el("div",{className:"row",style:"margin:0"},el("label",{style:"display:flex;gap:6px;margin:0"},el("input",{type:"checkbox",checked:h.on,disabled:h.end==null,onchange:e=>{h.on=e.target.checked;set()}}),"Show the hit first"),
+  h.end==null?null:el("span",{className:"mute time",textContent:`${h.start.toFixed(1)}–${h.end.toFixed(1)} s of the original`}),
+  el("button",{textContent:"Use the moment at the pointer",title:"The opening starts 0.7 s before the pointer and ends 0.6 s after it",onclick:()=>{const t=here();h.start=+Math.max(0,t-.7).toFixed(2);h.end=+Math.min(P.duration,Math.max(t+.6,h.start+.6)).toFixed(2);h.on=true;set()}})),
+  ...(h.twice&&!h.on?[el("p",{className:"mute",style:"margin:8px 0 0",textContent:"This clip already opens with the hit, so it is not added again."})]:h.end==null?[el("p",{className:"mute",style:"margin:8px 0 0",textContent:"No shot was found. Move the pointer to the hit and press the button."})]:[]))}
+const logoQ=()=>`&at=${enc(P.logo.at??"")}&color=${P.logo.color}&w=${P.logo.width}&ly=${P.logo.y??110}`;
+function logoUi(box){const g=P.logo,img=el("img",{alt:"The reel with the logo"}),out=el("span");let t0=P.words[2]?P.words[2].start:P.duration/2,wait;
+ const show=logoPrev=()=>{out.textContent="Size";clearTimeout(wait);wait=setTimeout(()=>{img.src=`/logopreview/${enc(name)}?t=${t0.toFixed(2)}&k=${P.look.strength}${logoQ()}`},150)},edit=()=>{show();touch();covPrev()};
+ const pick=(l,o,k)=>el("label",{},el("span",{textContent:l}),el("select",{onchange:e=>{g[k]=e.target.value||null;edit()}},...o.map(([v,t])=>el("option",{value:v,textContent:t,selected:v===(g[k]??"")}))));
+ box.replaceChildren(img,el("div",{},pick("Place",[["top left","Top left"],["top right","Top right"],["","No logo"]],"at"),
+  pick("Colours",[["black","Original, for light footage"],["white","White lettering, for dark footage"]],"color"),
+  el("label",{},out,el("input",{type:"range",min:120,max:420,step:10,value:g.width,oninput:e=>{g.width=+e.target.value;edit()}})),
+  el("label",{},el("span",{textContent:"Distance from the top"}),el("input",{type:"range",min:30,max:600,step:10,value:g.y??110,oninput:e=>{g.y=+e.target.value;edit()}})),
+  el("button",{textContent:"Show the picture at the pointer",onclick:()=>{t0=here();show()}}),
+  el("p",{className:"mute",style:"margin:10px 0 0",textContent:"On the cover, the logo is left out where the text is."})));show()}
+function lookUi(box){const k=P.look,img=el("img",{alt:"Left: the clip as it is. Right: with the fix."}),out=el("span");let t0=P.duration*.45,wait;
+ const show=()=>{out.textContent="Strength"+(k.strength?` ${Math.round(k.strength*100)} %`:" (off)");clearTimeout(wait);wait=setTimeout(()=>{img.src=`/lookpreview/${enc(name)}?t=${t0.toFixed(2)}&k=${k.strength}`},150)};
+ box.replaceChildren(img,el("div",{},el("label",{},out,el("input",{type:"range",min:0,max:1.5,step:.05,value:k.strength,oninput:e=>{k.strength=+e.target.value;show();touch();covPrev();logoPrev()}})),
+  el("button",{textContent:"Show the picture at the pointer",onclick:()=>{t0=here();show()}}),
+  el("p",{className:"mute",style:"margin:10px 0 0",textContent:k.needed?"This clip is dark or milky. Left is the clip as it is, right is with the fix.":"This clip does not need it. Left is the clip as it is, right is with the fix."})));show()}
+const ruler=document.createElement("canvas").getContext("2d");ruler.font='15px system-ui,"Segoe UI",sans-serif';
+function words(){return el("div",{className:"words"},...P.words.map(w=>{const i=el("input",{value:w.text,className:w.fixed?"fixed":w.p<.5?"unsure":"",title:w.fixed?`Heard as “${w.fixed}”`:sec(w.start),"aria-label":"Word at "+sec(w.start),oninput:()=>{w.text=i.value;size();touch()}});const size=()=>i.style.width=Math.max(34,Math.ceil(ruler.measureText(i.value).width)+18)+"px";size();return i}))}
+function area(k,l,rows){const t=el("textarea",{rows,value:P.texts[k],oninput:()=>{P.texts[k]=t.value;touch()}});return el("div",{},el("div",{className:"head"},el("label",{htmlFor:"t-"+k,textContent:l,style:"margin:0"}),el("button",{textContent:"Copy",onclick:async e=>{await navigator.clipboard.writeText(t.value);e.target.textContent="Copied";setTimeout(()=>e.target.textContent="Copy",1200)}})),Object.assign(t,{id:"t-"+k}),el("div",{style:"height:10px"}))}
+function draw(at){const c=P.cover,img=el("img",{alt:"Cover preview",src:`/media/${enc(name)}/cover.jpg?v=${reels.find(r=>r.name===name)?.v}`});
+ const prev=()=>{touch();clearTimeout(covT);covT=setTimeout(async()=>{const r=await fetch(`/coverpreview/${enc(name)}?t=${c.time}&text=${enc(c.text)}&y=${c.y??""}&size=${c.size??""}&k=${P.look.strength}${logoQ()}`);if(!r.ok)return;const old=img.src;img.src=URL.createObjectURL(await r.blob());if(old.startsWith("blob:"))URL.revokeObjectURL(old);sizeUi(+r.headers.get("X-Text-Size"))},200)};
+ covPrev=prev;const sizeIn=el("input",{type:"range",min:40,max:260,step:2,value:c.size??120,oninput:e=>{c.size=+e.target.value;prev()}}),sizeOut=el("span"),auto=el("button",{textContent:"Automatic",onclick:()=>{c.size=null;prev()}});
+ const sizeUi=n=>{if(c.size==null)sizeIn.value=n;sizeOut.textContent="Size of the text"+(c.size==null?" (automatic)":n<c.size?" (largest that fits)":"");auto.disabled=c.size==null};sizeUi(P.text_size);
+ if(vid){vid.onloadedmetadata=null;vid.pause();vid.removeAttribute("src");vid.load()}      // let go of the old connection
+ vid=el("video",{controls:true,playsInline:true,preload:"metadata",onplay:()=>playB.textContent="⏸ Pause",onpause:()=>playB.textContent="▶ Play",onseeked:()=>{if(seeking!=null){const t=seeking;seeking=null;go(t)}else pointer()},ontimeupdate:()=>{if(seeking==null&&!vid.seeking)pointer()}});
+ playB=el("button",{textContent:"▶ Play",onclick:()=>vid.paused?vid.play().catch(()=>{}):vid.pause()});clock=el("span",{className:"time"});
+ tl=el("div",{className:"tl"});const scrub=e=>{const b=tl.getBoundingClientRect();go((e.clientX-b.left)/b.width*P.duration)};
+ tl.onpointerdown=e=>{tl.setPointerCapture(e.pointerId);scrub(e);tl.onpointermove=scrub};tl.onpointerup=tl.onpointercancel=()=>tl.onpointermove=null;
+ const sp=el("div",{id:"speeds"}),op=el("div",{id:"opening"}),lk=el("div",{className:"look"}),lg=el("div",{className:"logo"});saveB=el("button",{className:"main",onclick:save});msg=el("span",{className:"mute",role:"status"});
+ $("#main").replaceChildren(...P.notes.map(n=>el("div",{className:"note",textContent:n})),el("div",{className:"top"},
+  el("div",{className:"player"},el("div",{className:"tabs"},el("button",{textContent:"Reel","data-m":"reel",onclick:()=>src("reel")}),el("button",{textContent:"Original","data-m":"source",onclick:()=>src("source")})),vid,el("p",{className:"mute",textContent:`${Math.round(P.duration)} s original, ${Math.round(P.length)} s reel`})),
+  el("div",{},
+   el("section",{},el("div",{className:"head"},el("h2",{textContent:"Speed-ups"}),clock),el("div",{className:"tlrow"},playB,tl),el("div",{className:"key"},el("span",{textContent:"sped up",style:"--c:var(--band)"}),el("span",{textContent:"shot heard",style:"--c:var(--red)"}),el("span",{textContent:"talking",style:"--c:var(--mute)"}),el("span",{textContent:"shown first",style:"--c:var(--ink)"}),"Drag the white handles to change where a speed-up starts or stops."),sp),
+   el("section",{},el("h2",{textContent:"Opening"}),op),el("section",{},el("h2",{textContent:"Picture"}),lk),el("section",{},el("h2",{textContent:"Logo"}),lg),
+   el("section",{},el("h2",{textContent:"Words in the subtitles"}),words(),el("p",{className:"mute",style:"margin:8px 0 0",textContent:"Green: corrected automatically (hover to see what was heard). Orange: not sure. Empty a word to remove it."})),
+   el("section",{},el("h2",{textContent:"Cover"}),el("div",{className:"cover"},img,el("div",{},
+     el("label",{},el("span",{textContent:"Text"}),el("textarea",{rows:2,value:c.text,oninput:e=>{c.text=e.target.value;prev()}})),
+     el("label",{},el("span",{textContent:"Picture"}),el("input",{type:"range",min:0,max:P.duration-.1,step:.05,value:c.time,oninput:e=>{c.time=+e.target.value;prev()}})),
+     el("div",{className:"row",style:"flex-wrap:nowrap;align-items:end"},el("label",{style:"flex:1;margin:0"},sizeOut,sizeIn),auto),
+     el("label",{},el("span",{textContent:"Height of the text"}),el("input",{type:"range",min:.1,max:.9,step:.01,value:c.y??.6,oninput:e=>{c.y=+e.target.value;prev()}}))))),
+   el("section",{},el("h2",{textContent:"Post texts"}),area("instagram","Instagram",4),area("tiktok","TikTok",2),area("youtube_title","YouTube title",1),area("youtube_description","YouTube description",3),P.post?el("p",{className:"mute",textContent:"Original post: "+P.post}):null))),
+  el("div",{className:"bar"},saveB,el("label",{},el("input",{type:"checkbox",checked:P.approved,onchange:e=>{P.approved=e.target.checked;save()}}),"Approved"),msg));
+ speeds(sp);openingUi(op);logoUi(lg);lookUi(lk);line();src("reel",at);state()}
+async function save(){try{const r=await api("/api/reel/"+enc(name),P);dirty=false;await refresh();if(!r.rendering)msg.textContent="Saved."}catch(e){msg.textContent="Could not save: "+e.message}}
+addEventListener("beforeunload",e=>{if(dirty)e.preventDefault()});
+(async()=>{try{await list();nav();const h=decodeURIComponent(location.hash.slice(1)),f=reels.find(r=>r.name===h)||reels.find(r=>!r.approved)||reels[0];f?await open_(f.name):$("#main").replaceChildren(el("p",{textContent:"No reels yet. Make some first."}))}catch(e){$("#main").textContent="Could not load: "+e.message}setInterval(()=>refresh().catch(e=>{if(e.message!=="old")$("#gone").hidden=false}),2500)})();
+</script></body></html>
